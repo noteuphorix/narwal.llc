@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Narwal LLC — Servers</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 16Q16-5 31 16Q16 37 1 16Z' fill='%2314ff7c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff0f47'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2314ff7c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,9 +91,50 @@
 	.game:focus-visible { outline-offset: 3px; }
 	footer { position: fixed; right: 3.5vw; bottom: 14px; }
 	footer a { color: var(--white); font-size: 0.8rem; }
-	@media (max-width: 820px) {
-		#art, #bloom { position: absolute; height: 58vh; }
-		main { width: 100%; min-width: 0; min-height: 0; padding: 58vh 20px 90px; gap: 26px; }
+	.game { -webkit-tap-highlight-color: transparent; }
+
+	/* touch screens keep "hover" after a tap, so only light a button while it is held */
+	@media (hover: none) {
+		.game:hover:not(:active) { background: var(--ink); color: var(--white); border-color: #ff0040; }
+		.game:hover:not(:active) p { color: #00ff5e; }
+	}
+
+	/* phones and tablets held upright: art erupts from the top, choices sit under the thumb */
+	@media (orientation: portrait) {
+		#art { height: 100vh; height: 100lvh; }
+		#bloom { display: none; }
+		main {
+			width: 100%;
+			min-width: 0;
+			min-height: 100vh;
+			min-height: 100svh;
+			justify-content: flex-end;
+			align-items: center;
+			gap: 14px;
+			padding: 24px 18px calc(48px + env(safe-area-inset-bottom));
+			text-align: center;
+			background: linear-gradient(transparent 62%, #08050acc 74%, var(--ink) 92%);
+		}
+		h1 { font-size: min(8.3vw, 4rem); white-space: nowrap; }
+		h1 br { display: none; }
+		.games { align-items: center; gap: 10px; }
+		.game, .game:hover, .game:focus-visible { width: 100%; max-width: 520px; }
+		.game { padding: 10px 20px 11px 30px; text-align: center; clip-path: none; border: 2px solid #ff0040; border-width: 2px 10px; }
+		.game h2 { font-size: clamp(1.2rem, 5.8vw, 1.9rem); }
+		.game p { margin: 0; font-size: 1rem; }
+		footer { left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); text-align: center; }
+	}
+
+	/* phones held sideways */
+	@media (orientation: landscape) and (max-height: 520px) {
+		main { min-height: 100vh; min-height: 100svh; padding: 14px 3vw 30px 0; }
+		h1 { font-size: 13vh; }
+		.games { gap: 8px; }
+		.game { width: min(330px, 100%); padding: 8px 22px 9px 40px; }
+		.game:hover, .game:focus-visible { width: min(360px, 108%); }
+		.game h2 { font-size: 1.15rem; }
+		.game p { font-size: 0.95rem; }
+		footer { bottom: 6px; }
 	}
 </style>
 </head>
@@ -101,7 +142,7 @@
 <canvas id="art" aria-hidden="true"></canvas>
 <canvas id="bloom" aria-hidden="true"></canvas>
 <main>
-	<h1><span class="title" data-text="Pick your game">Pick<br>your<br>game</span></h1>
+	<h1><span class="title" data-text="Pick your game">Pick <br>your <br>game</span></h1>
 	<nav class="games" aria-label="Choose a server">
 		<a class="game" href="paper-minecraft.html">
 			<h2>Minecraft</h2>
@@ -140,7 +181,7 @@ const SPRITES = {"solo": {"colours": ["#ffffff", "#253e9e", "#14234f", "#ffd84a"
 	}
 
 	let clock = 0, born = 0, surge = 0, focus = null, pointer = null;
-	let view = { s: 1, x: 0, y: 0 };
+	let view = { s: 1, turn: 0, x: 0, y: 0 };
 
 	/* ---------- the mass ---------- */
 	const mass = P('-700,-300 700,-300 742,-40 850,30 800,110 946,118 872,212 1064,238 940,318 1010,340 956,392 1090,430 990,462 1122,500 986,520 1044,612 924,590 976,716 862,690 884,830 790,800 800,1200 -700,1200');
@@ -299,6 +340,7 @@ const SPRITES = {"solo": {"colours": ["#ffffff", "#253e9e", "#14234f", "#ffd84a"
 		const swell = 1 + Math.sin(clock * 1.5) * 0.008 + surge * 0.035;
 
 		ctx.translate(view.x + jx, view.y + jy);
+		ctx.rotate(view.turn);
 		ctx.scale(view.s, view.s);
 		ctx.translate(slam, 0);
 		drawDebris();
@@ -350,12 +392,14 @@ const SPRITES = {"solo": {"colours": ["#ffffff", "#253e9e", "#14234f", "#ffd84a"
 		art.height = H * ctx.dpr;
 		bloom.width = Math.ceil(W / 4);
 		bloom.height = Math.ceil(H / 4);
-		if (W > 820) {
-			const s = Math.max(W / 1600, H / 900);
-			view = { s, x: Math.min(0, (W - 1600 * s) * 0.5), y: (H - 900 * s) / 2 };
+		if (matchMedia('(orientation: portrait)').matches) {
+			// quarter turn: the scene's "rightward" becomes "downward"
+			const s = Math.min(W / 700, H / 1400);
+			const focalY = Math.max(H * 0.25, Math.min(H * 0.37, H - 470));
+			view = { s, turn: Math.PI / 2, x: W / 2 + s * F[1], y: focalY - s * F[0] };
 		} else {
-			const s = Math.max(H / 900, W / 940);
-			view = { s, x: W - 1180 * s, y: (H - 900 * s) / 2 };
+			const s = Math.max(W / 1600, H / 900);
+			view = { s, turn: 0, x: Math.min(0, (W - 1600 * s) * 0.5), y: (H - 900 * s) / 2 };
 		}
 		render();
 	}
@@ -422,7 +466,8 @@ const SPRITES = {"solo": {"colours": ["#ffffff", "#253e9e", "#14234f", "#ffd84a"
 		sprite(c, s, 320, 320, 16);
 	}));
 	function draw(n, x, y, cell, tilt) {
-		place(riders[chosen < 0 ? n.i % 2 : chosen], x, y, cell * 1.08, tilt * 0.5);
+		// narwhals stay upright when the scene is turned, and a bit larger on small screens
+		place(riders[chosen < 0 ? n.i % 2 : chosen], x, y, cell * (view.turn ? 1.4 : 1.08), tilt * 0.5 - view.turn);
 	}
 
 	/* ---------- attention and time ---------- */
