@@ -91,7 +91,14 @@
 	.game:focus-visible { outline-offset: 3px; }
 	footer { position: fixed; right: 3.5vw; bottom: 14px; }
 	footer a { color: var(--white); font-size: 0.8rem; }
-	.game { -webkit-tap-highlight-color: transparent; }
+	.game {
+		-webkit-tap-highlight-color: transparent;
+		/* holding a button plays the surge, so no link preview or text selection on long press */
+		-webkit-touch-callout: none;
+		-webkit-user-select: none;
+		user-select: none;
+		touch-action: manipulation;
+	}
 
 	/* touch screens keep "hover" after a tap, so only light a button while it is held */
 	@media (hover: none) {
@@ -483,6 +490,30 @@ const SPRITES = {"solo": {"colours": ["#ffffff", "#253e9e", "#14234f", "#ffd84a"
 		a.addEventListener('focus', () => { if (a.matches(':focus-visible')) on(); });
 		a.addEventListener('pointerleave', () => { focus = null; });
 		a.addEventListener('blur', () => { focus = null; });
+	});
+
+	// press and hold to charge up; lift on the button to open it, slide off to back out
+	document.querySelectorAll('.game').forEach(a => {
+		let start = null, touched = false;
+		a.draggable = false;
+		a.addEventListener('pointerdown', e => { touched = e.pointerType !== 'mouse'; });
+		// Android and Firefox open their link menu through this event; a mouse right-click still works
+		a.addEventListener('contextmenu', e => { if (touched) e.preventDefault(); });
+		a.addEventListener('touchstart', e => {
+			const t = e.changedTouches[0];
+			start = { x: t.clientX, y: t.clientY, at: performance.now() };
+		}, { passive: true });
+		a.addEventListener('touchend', e => {
+			if (!start) return;
+			const t = e.changedTouches[0], held = performance.now() - start.at;
+			const slid = Math.hypot(t.clientX - start.x, t.clientY - start.y) > 40;
+			start = null;
+			// a quick tap is an ordinary click; after a long hold the phone may not send one
+			if (held < 450) return;
+			e.preventDefault();
+			if (!slid) location.assign(a.href);
+		});
+		a.addEventListener('touchcancel', () => { start = null; });
 	});
 
 	addEventListener('pageshow', () => {
