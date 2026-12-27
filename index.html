@@ -1,253 +1,475 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Narwal LLC — Servers</title>
-	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 16Q16-5 31 16Q16 37 1 16Z' fill='%2314ff7c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff0f47'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2314ff7c'/%3E%3C/svg%3E">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="site.css">
-	<style>
-		main {
-			position: relative;
-			max-width: 920px;
-			margin: 0 auto;
-			padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
-		}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narwal LLC — Servers</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 16Q16-5 31 16Q16 37 1 16Z' fill='%2314ff7c'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff0f47'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2314ff7c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<style>
+	:root {
+		--red: #ff0f47;
+		--green: #14ff7c;
+		--white: #fff4f7;
+		--ink: #08050a;
+		--display: 'Dela Gothic One', 'Arial Black', sans-serif;
+		color-scheme: dark;
+	}
+	* { box-sizing: border-box; }
+	html { background: var(--ink); }
+	body {
+		margin: 0;
+		min-height: 100vh;
+		color: var(--white);
+		font: 600 1rem/1.45 'Chakra Petch', 'Segoe UI', sans-serif;
+		overflow-x: hidden;
+	}
 
-		/* ---------- hero text ---------- */
-		.hero {
-			text-align: center;
-			margin: -108px 0 34px;
-			position: relative;
-		}
+	h1 {
+		margin: 0;
+		font: 400 clamp(2.6rem, 6vw, 5rem)/0.98 var(--display);
+		text-transform: uppercase;
+		transform: rotate(-3deg);
+	}
+	.title {
+		display: inline-block;
+		position: relative;
+		text-shadow: -5px 0 0 var(--red), 5px 0 0 var(--green), 0 0 24px var(--ink), 0 0 44px var(--ink);
+	}
+	.title::after {
+		content: attr(data-text);
+		position: absolute;
+		inset: 0;
+		color: var(--green);
+		clip-path: inset(0 0 100% 0);
+		animation: slice 4.5s steps(1) infinite;
+	}
+	@keyframes slice {
+		86% { clip-path: inset(18% 0 62% 0); transform: translateX(16px); }
+		89% { clip-path: inset(66% 0 12% 0); transform: translateX(-14px); }
+		92% { clip-path: inset(40% 0 46% 0); transform: translateX(8px); }
+		95% { clip-path: inset(0 0 100% 0); transform: none; }
+	}
 
-		/* ---------- game cards ---------- */
-		.game-grid {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-			gap: 36px 32px;
-		}
+	a:focus-visible { outline: 3px solid var(--white); outline-offset: 6px; }
 
-		.game-card {
-			display: flex;
-			position: relative;
-			isolation: isolate;
-			text-decoration: none;
-			color: var(--ink);
-			transition: transform 0.15s steps(3);
-		}
+	body { overflow-x: hidden; }
+	#art, #bloom { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+	#art { z-index: -2; }
+	#bloom { z-index: -1; filter: blur(22px); mix-blend-mode: screen; opacity: 0.38; }
 
-		/* offset copy behind each card */
-		.game-card::before,
-		.slab {
-			clip-path: polygon(0 5%, 38% 2.5%, 41% 0, 46% 2.2%, 100% 0, 97.5% 46%, 100% 51%, 98% 54%, 100% 94%, 62% 97%, 58% 100%, 54% 97.4%, 0 100%, 2.4% 62%, 0 57%, 2% 54%);
-		}
-
-		.game-card::before {
-			content: '';
-			position: absolute;
-			inset: 0;
-			z-index: -1;
-			background: var(--violet);
-			transform: translate(7px, 7px);
-			transition: transform 0.15s steps(3), background-color 0.15s;
-		}
-
-		.slab {
-			display: flex;
-			flex-direction: column;
-			flex: 1;
-			padding: 30px 30px 32px;
-			background: var(--red);
-		}
-
-		.card-eye {
-			display: block;
-			width: 150px;
-			height: 90px;
-			margin: 0 0 14px -6px;
-		}
-
-		.card-eye .blink { --open: 0.62; transform-origin: 0 0; }
-
-		.game-label {
-			font-weight: 700;
-			font-size: 0.78rem;
-			letter-spacing: 0.22em;
-			text-transform: uppercase;
-		}
-
-		.game-title {
-			font-family: var(--display);
-			font-weight: 400;
-			font-size: clamp(1.5rem, 4.4vw, 1.95rem);
-			line-height: 1.15;
-			margin: 4px 0 10px;
-			display: flex;
-			align-items: center;
-		}
-
-		.game-desc {
-			margin: 0 0 16px;
-			font-weight: 600;
-			flex: 1;
-		}
-
-		.ip-chip {
-			align-self: flex-start;
-			background: var(--ink);
-			color: var(--green);
-			padding: 5px 16px 5px 12px;
-			font-weight: 600;
-			letter-spacing: 0.04em;
-			clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-		}
-
-		.game-arrow {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			margin-top: 22px;
-			padding: 12px 16px;
-			background: var(--ink);
-			color: var(--white);
-			font-weight: 700;
-			letter-spacing: 0.14em;
-			text-transform: uppercase;
-			font-size: 0.86rem;
-			transition: background-color 0.15s, color 0.15s;
-		}
-
-		.arrow-icon {
-			width: 44px;
-			height: 18px;
-			transition: transform 0.15s steps(3);
-		}
-
-		.game-card:hover,
-		.game-card:focus-visible { transform: translateY(-6px) rotate(-0.8deg); }
-		.game-card:nth-child(even):hover,
-		.game-card:nth-child(even):focus-visible { transform: translateY(-6px) rotate(0.8deg); }
-
-		.game-card:hover::before,
-		.game-card:focus-visible::before { background: var(--green); transform: translate(12px, 12px); }
-
-		.game-card:hover .card-eye .blink,
-		.game-card:focus-visible .card-eye .blink { --open: 1; }
-
-		.game-card:hover .game-arrow,
-		.game-card:focus-visible .game-arrow { background: var(--green); color: var(--ink); }
-
-		.game-card:hover .arrow-icon,
-		.game-card:focus-visible .arrow-icon { transform: translateX(6px); }
-
-		/* ---------- silhouette + footer ---------- */
-		.figure {
-			display: block;
-			width: 190px;
-			height: 380px;
-			margin: 26px auto 0;
-			filter: drop-shadow(0 0 9px rgba(255, 15, 71, 0.7));
-			-webkit-mask-image: linear-gradient(#000 68%, transparent 98%);
-			mask-image: linear-gradient(#000 68%, transparent 98%);
-			animation: hover-float 4s steps(10) infinite alternate;
-		}
-
-		@keyframes hover-float {
-			to { transform: translateY(-10px); }
-		}
-
-		.site-footer {
-			text-align: center;
-			padding: 8px 0 36px;
-		}
-
-		.site-footer a {
-			color: #b9a4b4;
-			font-size: 0.85rem;
-			letter-spacing: 0.1em;
-			text-decoration: none;
-		}
-
-		.site-footer a:hover { color: var(--green); }
-
-		.site-footer a:focus-visible { outline-offset: 4px; }
-
-		@media (max-width: 560px) {
-			.face { height: 340px; }
-			.hero-sub { font-size: 0.92rem; }
-			.hero { margin-top: -64px; }
-		}
-	</style>
+	main {
+		margin-left: auto;
+		width: 40%;
+		min-width: 340px;
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-items: flex-end;
+		padding: 5vh 3.5vw 9vh 0;
+		text-align: right;
+	}
+	h1 { font-size: clamp(3rem, 6.6vw, 7rem); line-height: 0.92; }
+	.games { display: flex; flex-direction: column; gap: 16px; align-items: flex-end; width: 100%; }
+	.game {
+		width: min(430px, 100%);
+		padding: 18px 30px 20px 56px;
+		color: var(--white);
+		text-decoration: none;
+		background: var(--ink);
+		border-right: 14px solid #ff0040;
+		clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+		transition: width 0.16s steps(3), background-color 0.1s;
+	}
+	.game h2 { margin: 0; font: 400 clamp(1.4rem, 2.2vw, 2.1rem)/1.15 var(--display); white-space: nowrap; }
+	.game p { margin: 2px 0 0; color: #00ff5e; font-size: 1.1rem; }
+	.game:hover, .game:focus-visible { width: min(490px, 108%); background: #ff0040; color: var(--ink); border-color: var(--white); }
+	.game:hover p, .game:focus-visible p { color: var(--ink); }
+	.game:focus-visible { outline-offset: 3px; }
+	footer { position: fixed; right: 3.5vw; bottom: 14px; }
+	footer a { color: var(--white); font-size: 0.8rem; }
+	@media (max-width: 820px) {
+		#art, #bloom { position: absolute; height: 58vh; }
+		main { width: 100%; min-width: 0; min-height: 0; padding: 58vh 20px 90px; gap: 26px; }
+	}
+</style>
 </head>
 <body>
+<canvas id="art" aria-hidden="true"></canvas>
+<canvas id="bloom" aria-hidden="true"></canvas>
+<main>
+	<h1><span class="title" data-text="Pick your game">Pick<br>your<br>game</span></h1>
+	<nav class="games" aria-label="Choose a server">
+		<a class="game" href="paper-minecraft.html">
+			<h2>Minecraft</h2>
+			<p>jenna.narwal.llc</p>
+		</a>
+		<a class="game" href="spacestation14.html">
+			<h2>Space Station 14</h2>
+			<p>ss14.narwal.llc</p>
+		</a>
+	</nav>
+</main>
+<footer><a href="privacy.html">Privacy Policy</a></footer>
+<script>
+// narwhal icons, one letter per pixel
+const SPRITES = {"solo": {"colours": ["#ffffff", "#253e9e", "#14234f", "#ffd84a", "#ff9f2e", "#6ec1ff", "#4a95e8", "#ff8fb0", "#e6f6ff", "#3a86d6"], "rows": ["................................", "................................", "................................", "................................", "................................", ".........................CCC....", "........................CCDC....", ".......................CCDEC....", "......................CCEDCC....", ".....................CCDECC.....", "CCCC.CCCC.........CCCCEDCC......", "CFFCCCFFC.....CCCCCFFFFFCC......", "CCFFCFFCC..CCCCFFFFFFFFFFCC.....", ".CCFFFCCCCCCFFFFGFFGFFFFFFC.....", "..CCFFFFFCFFFGFFFFFFFACFFFCC....", "...CCCCCFFFGFFFFFFFFFCCFFFFC....", "......CFFFFFFFFFFFFFHHFFFFFC....", "......CFFGFFFFFFFFFFFFCFFCFC....", "......CFFFFFFFFFFFIIIIICCFCC....", "......CFFFIIIJJJJIIIIIIIFCC.....", "......CCFFIIIIJJIIIIIIFCCC......", ".......CCFIIIIIIIIIFCCCC........", ".........CCCCCCCCCCC............", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................", "................................"]}, "block": {"colours": ["#ffffff", "#253e9e", "#14234f", "#ffd84a", "#ff9f2e", "#6ec1ff", "#4a95e8", "#ff8fb0", "#e6f6ff", "#3a86d6", "#86d46a", "#5fb04a", "#8a5a33", "#a9774a", "#6b4426", "#2947ad", "#2944ab"], "rows": ["................................", "................................", "................................", "................................", "................................", ".........................CCC....", "........................CCDC....", ".......................CCDEC....", "......................CCEDCC....", ".....................CCDECC.....", "CCCC.CCCC.........CCCCEDCC......", "CFFCCCFFC.....CCCCCFFFFFCC......", "CCFFCFFCC..CCCCFFFFFFFFFFCC.....", ".CCFFFCCCCCCFFFFGFFGFFFFFFC.....", "..CCFFFFFCFFFGFFFFFFFACFFFCC....", "...CCCCCFFFGFFFFFFFFFCCFFFFC....", "......CFFFFFFFFFFFFFHHFFFFFC....", "......CFFGFFFFFFFFFFFFCFFCFC....", "......CFFFFFFFFFFFIIIIICCFCC....", "......CFFFIIIJJJJIIIIIIIFCC.....", "......CCFFIIIIJJIIIIIIFCCC......", ".......CCFIIIIIIIIIFCCCC........", "........CCCIIIIIICCCCCC.........", ".........CKKKKKKKKKKKKC.........", ".........CLLLLLLLLLLLLC.........", ".........CLLMMLMMMMLLLC.........", ".........CMNMMMMOMMMMOC.........", ".........CMMOMMMMNMMNMC.........", ".........CMMMMOMMMMOMMC.........", ".........CCCCCCCCCCCCCC.........", "................................", "................................"]}, "moth": {"colours": ["#14234f", "#ffd84a", "#ff9f2e", "#6ec1ff", "#4a95e8", "#ffffff", "#ff8fb0", "#e6f6ff", "#3a86d6", "#81572a", "#a1723c", "#e8cb8c", "#dfbf7b", "#ceac6c", "#f7d896", "#c7a565", "#dbc18a", "#e5cd99", "#d8bc84", "#222021", "#2c2827", "#d4af6b", "#cd9e5c", "#2e2a26", "#22201c"], "rows": ["........................................", "........................................", "........................................", "........................................", "........................................", "...............................AAA......", "..............................AABA......", ".............................AABCA......", "............................AACBAA......", "...........................AABCAA.......", "......AAAA.AAAA.........AAAACBAA........", "......ADDAAADDA.....AAAAADDDDDAA........", "......AADDADDAA..AAAADDDDDDDDDDAA.......", ".......AADDDAAAAAADDDDEDDEDDDDDDA.......", "........AADDDDDADDDEDDDDDDDFADDDAA......", ".........AAAAADDDEDDDDDDDDDAADDDDA......", "............ADDDDDDDDDDDDDGGDDDDDA......", "............ADDEDDDDDDDDDDDDADDADA......", "............ADDDDDDDDDDDHHHHHAADAA......", "............ADDDHHHIIIIHHHHHHHDAA.......", "............AADDHHHHIIHHHHHHDAAA........", ".............AADHHHHHHHHHDAAAA..........", "..............AAAHHHHHHAAAA.............", ".............AAAAJJJJJJAAAAA............", "..........AAAAJJJKKKKKLMMMLAA...........", "........AAAJJJKKJJKKNKKOLLMMAA..........", ".......AAJJJJKJKJJKNNKNPMOLKKAA.........", "......AAJKKJKKKJJJKNNKNPLLQRRKAA........", "......AJKKKKJKKKJJKKSKKPOLQQTRKA........", "......AAJJJJJJKKKJKKKKJPOLQTUTKA........", ".......AAAJVQWJJJJJJJJKPLLVVTVKA........", ".........AAJRPQWKJRKJWKJPMLVVKAA........", "..........AAJJJJKJJKJJKJPLOKKAA.........", "...........AAAAXKJXKJXKJAPPAAA..........", "..............AAXYAXYAXYAAAA............", "...............AAAAAAAAAA...............", "........................................", "........................................", "........................................", "........................................"]}};
+</script>
+<script>
+(() => {
+	const RED = '#ff0040', DEEP = '#c4002f', GREEN = '#00ff5e', INK = '#08030a', WHITE = '#fff';
+	const art = document.getElementById('art'), ctx = art.getContext('2d');
+	const bloom = document.getElementById('bloom'), glow = bloom.getContext('2d');
+	const F = [1010, 470];           // everything drives toward and breaks apart at this point
 
-	<canvas id="static" aria-hidden="true"></canvas>
+	let seed = 20;
+	const rand = (a = 0, b = 1) => {
+		seed = (seed * 16807) % 2147483647;
+		return a + (seed / 2147483647) * (b - a);
+	};
+	const P = s => s.split(' ').map(p => p.split(',').map(Number));
+	function poly(pts, fill) {
+		ctx.beginPath();
+		pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+		ctx.closePath();
+		ctx.fillStyle = fill;
+		ctx.fill();
+	}
 
-	<svg class="face" id="face" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+	let clock = 0, born = 0, surge = 0, focus = null, pointer = null;
+	let view = { s: 1, x: 0, y: 0 };
 
-	<main>
-		<div class="hero">
-			<h1>
-				<span class="title" data-text="Pick your game">Pick your <em>game</em></span>
-			</h1>
-			<p class="hero-sub">Choose a server to get the setup guide.</p>
-		</div>
+	/* ---------- the mass ---------- */
+	const mass = P('-700,-300 700,-300 742,-40 850,30 800,110 946,118 872,212 1064,238 940,318 1010,340 956,392 1090,430 990,462 1122,500 986,520 1044,612 924,590 976,716 862,690 884,830 790,800 800,1200 -700,1200');
+	// long dark cuts, all aimed at the focal point
+	const cuts = [
+		P('-700,-200 -700,-120 1000,466'), P('120,-300 196,-300 1000,462'), P('640,-300 668,-300 996,450'),
+		P('-700,318 -700,348 1004,470'), P('-700,900 -700,990 1000,478'), P('560,1200 640,1200 1002,484'),
+		P('1000,466 700,80 728,66'), P('1000,478 640,884 668,900')
+	];
+	const facets = [
+		P('-700,-80 -700,300 1000,466'), P('200,-300 640,-300 996,452'), P('-700,1000 540,1200 1000,480')
+	];
+	// the black rift the small eyes live in
+	const rift = P('-700,460 1012,474 -700,730');
 
-		<div class="game-grid">
+	/* ---------- eyes ---------- */
+	const eye = (x, y, w, h, angle, kind = 'ring') => ({ x, y, w, h, angle: angle * Math.PI / 180, kind, off: rand(0, 9), every: rand(4, 9) });
+	const eyes = [
+		eye(392, 168, 318, 172, 17),
+		eye(236, 806, 262, 128, -11),
+		eye(806, 268, 112, 58, -38),
+		eye(748, 726, 92, 46, 34),
+		eye(912, 184, 50, 24, 62), eye(950, 270, 34, 16, -20), eye(884, 392, 44, 20, 8),
+		eye(906, 560, 38, 18, -12), eye(852, 648, 48, 22, 52), eye(700, 46, 56, 24, -14),
+		eye(62, 372, 92, 34, 9), eye(628, 836, 46, 20, -48), eye(1006, 402, 22, 11, 30), eye(988, 556, 24, 12, -40)
+	];
+	// standing eyes along the rift, shrinking toward the point
+	[[36, 586, 56], [130, 578, 50], [214, 570, 46], [292, 563, 41], [362, 554, 37], [428, 544, 32], [488, 536, 29], [546, 528, 24], [602, 522, 21], [654, 514, 17], [700, 508, 14], [744, 501, 11]]
+		.forEach(([x, y, r]) => eyes.push(eye(x, y, r * 0.44, r, rand(-5, 5), 'slit')));
 
-			<a href="paper-minecraft.html" class="game-card">
-				<span class="slab">
-					<svg class="card-eye" data-icon="pickaxe" viewBox="-75 -45 150 90" aria-hidden="true"></svg>
-					<span class="game-label">Java + Bedrock</span>
-					<span class="game-title">Minecraft</span>
-					<span class="game-desc">Paper server on the latest Minecraft. Join from Java or Bedrock.</span>
-					<span class="ip-chip">jenna.narwal.llc</span>
-					<span class="game-arrow">
-						Get setup guide
-						<svg class="arrow-icon" viewBox="0 0 44 18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-							<path d="M0 12 L9 5 L15 12 L24 5 L30 9 L42 9 M35 2 L42 9 L35 16"/>
-						</svg>
-					</span>
-				</span>
-			</a>
+	function drawEye(e, gaze) {
+		const open = born > 1.5 && (clock + e.off) % e.every < 0.14 ? 0.07 : 1;
+		ctx.save();
+		ctx.translate(e.x, e.y);
+		ctx.rotate(e.angle);
+		const { w, h } = e;
+		let lens;
+		if (e.kind === 'slit') {
+			ctx.scale(open, 1);
+			lens = new Path2D(`M0 ${-h}Q${2 * w} 0 0 ${h}Q${-2 * w} 0 0 ${-h}Z`);
+		} else {
+			ctx.scale(1, open);
+			lens = new Path2D(`M${-w} 0Q${-w * 0.1} ${-2 * h} ${w} 0Q${w * 0.1} ${2 * h} ${-w} 0Z`);
+		}
+		ctx.lineWidth = Math.max(5, Math.min(w, h) * 0.13);
+		ctx.strokeStyle = INK;
+		ctx.stroke(lens);
+		ctx.fillStyle = GREEN;
+		ctx.fill(lens);
+		ctx.clip(lens);
+		let ox = 0, oy = 0;
+		if (gaze) {
+			const p = ctx.getTransform().inverse().transformPoint(new DOMPoint(gaze.x * ctx.dpr, gaze.y * ctx.dpr));
+			const d = Math.hypot(p.x, p.y) || 1;
+			ox = p.x / d * w * (e.kind === 'slit' ? 0.3 : 0.16);
+			oy = p.y / d * h * (e.kind === 'slit' ? 0.16 : 0.2);
+		}
+		const dot = (r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(ox, oy, r, 0, 7); ctx.fill(); };
+		if (e.kind === 'slit') {
+			dot(w * (0.56 - surge * 0.22), INK);
+		} else {
+			// pupils clamp down when a game is chosen
+			const k = 1 - surge * 0.12;
+			dot(h * 0.74 * k, RED);
+			dot(h * 0.53 * k, GREEN);
+			dot(h * 0.5 * k, RED);
+			dot(h * (0.2 - surge * 0.08), GREEN);
+		}
+		ctx.restore();
+	}
 
-			<a href="spacestation14.html" class="game-card">
-				<span class="slab">
-					<svg class="card-eye" data-icon="rocket" viewBox="-75 -45 150 90" aria-hidden="true"></svg>
-					<span class="game-label">Roleplay</span>
-					<span class="game-title">Space Station 14</span>
-					<span class="game-desc">Free to play via Steam. Jump in and survive the chaos of the station.</span>
-					<span class="ip-chip">ss14.narwal.llc</span>
-					<span class="game-arrow">
-						Get setup guide
-						<svg class="arrow-icon" viewBox="0 0 44 18" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
-							<path d="M0 12 L9 5 L15 12 L24 5 L30 9 L42 9 M35 2 L42 9 L35 16"/>
-						</svg>
-					</span>
-				</span>
-			</a>
+	/* ---------- lightning ---------- */
+	// thick zigzag from a to b, narrowing as it goes
+	function bolt(a, b, teeth, swing, thick) {
+		const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
+		const top = [], low = [];
+		for (let i = 0; i <= teeth; i++) {
+			const f = i / teeth, shrink = 1 - f * 0.75;
+			const v = (i % 2 ? 1 : -1) * swing * shrink + Math.sin(clock * 9 + i * 2.1) * (3 + surge * 7) * shrink;
+			const x = a[0] + dx * f + nx * v, y = a[1] + dy * f + ny * v;
+			const t = thick * shrink * 0.5;
+			top.push([x - nx * t, y - ny * t]);
+			low.unshift([x + nx * t, y + ny * t]);
+		}
+		const shape = top.concat(low);
+		poly(shape.map(([x, y]) => [x - 7, y + 7]), DEEP);
+		poly(shape, WHITE);
+	}
 
-		</div>
+	/* ---------- debris ---------- */
+	// blades torn off the front, flying right; big near the point, small far away
+	const debris = Array.from({ length: 190 }, (_, i) => {
+		const dist = rand() ** 1.6 * 640;
+		return {
+			dist, angle: rand(-0.95, 0.95) * (1 - dist / 1100),
+			len: rand(24, 130) * (1 - dist / 800), wid: rand(4, 22) * (1 - dist / 800),
+			color: i % 9 === 0 ? DEEP : RED, speed: rand(8, 34)
+		};
+	});
+	const dust = Array.from({ length: 2600 }, () => ({
+		dist: rand() ** 1.3 * 900, spread: (rand() + rand() + rand() - 1.5) * 0.9,
+		size: rand() < 0.93 ? 1.6 : 3.4, speed: rand(20, 90), a: rand(0.25, 0.95), pink: rand() < 0.2
+	}));
 
-		<!-- decorative figure -->
-		<svg class="figure" viewBox="0 0 190 380" fill="#ff0f47" aria-hidden="true">
-			<path d="M95 0 L100 26 L97 38 C112 42 122 48 124 60 C118 66 112 72 109 90 C106 108 104 118 108 136 C116 160 118 176 113 200 L106 262 L108 282 L103 340 L104 380 L100 380 L97 338 L99 282 L96 262 L95 192 L94 262 L91 282 L93 338 L90 380 L86 380 L87 340 L82 282 L84 262 L77 200 C72 176 74 160 82 136 C86 118 84 108 81 90 C78 72 72 66 66 60 C68 48 78 42 93 38 L90 26 Z"/>
-			<path d="M78 2L90 24L83 20ZM112 6L101 28L108 24ZM68 24L86 34L76 34ZM124 22L104 36L116 34Z"/>
-			<!-- arms and claws -->
-			<path d="M69 54 L74 66 L58 118 L47 170 L40 196 L45 199 L49 214 L43 207 L42 222 L38 207 L34 220 L33 203 L24 213 L29 198 L19 200 L33 188 L41 140 L52 108 Z"/>
-			<path d="M121 54 L116 66 L132 118 L143 170 L150 196 L145 199 L141 214 L147 207 L148 222 L152 207 L156 220 L157 203 L166 213 L161 198 L171 200 L157 188 L149 140 L138 108 Z"/>
-		</svg>
-	</main>
+	function drawDebris() {
+		for (const d of dust) {
+			const x = F[0] + d.dist, y = F[1] + Math.sin(d.spread) * (90 + d.dist * 0.75);
+			ctx.fillStyle = d.pink ? `rgba(255,0,64,${d.a})` : `rgba(255,255,255,${d.a * (1 - d.dist / 1100)})`;
+			ctx.fillRect(x, y, d.size * (1 + surge * 4), d.size);
+		}
+		for (const d of debris) {
+			const c = Math.cos(d.angle), s = Math.sin(d.angle);
+			const x = F[0] + c * d.dist, y = F[1] + s * d.dist * 1.2, L = d.len * (1 + surge * 0.5);
+			poly([[x + c * L, y + s * L], [x - s * d.wid, y + c * d.wid], [x - c * L * 0.3 + s * d.wid * 0.5, y - s * L * 0.3 - c * d.wid * 0.5]], d.color);
+		}
+	}
 
-	<footer class="site-footer">
-		<a href="privacy.html">Privacy Policy</a>
-	</footer>
+	/* ---------- the two reaching arms ---------- */
+	const arm = [
+		P('1010,452 1150,436 1120,462 1210,470 1012,500'),
+		P('1140,444 1330,424 1306,446 1392,436 1384,458 1180,474'),
+		P('1372,426 1448,402 1478,416 1446,446 1384,462'),
+		// talons, hooking downward and up
+		P('1440,400 1520,352 1578,360 1610,398 1566,378 1528,382 1462,422'),
+		P('1460,418 1556,408 1640,424 1668,474 1626,440 1556,434 1462,440'),
+		P('1448,436 1520,456 1566,498 1562,548 1540,500 1502,476 1430,456'),
+		P('1400,456 1420,492 1462,514 1420,512 1376,462')
+	];
 
-	<script src="site.js"></script>
+	function drawArm(dx, dy, scale, tilt) {
+		ctx.save();
+		ctx.translate(F[0] + dx, F[1] + dy);
+		ctx.rotate(tilt + Math.sin(clock * 1.3 + scale * 9) * 0.014);
+		ctx.scale(scale, scale);
+		ctx.translate(-F[0] + surge * 34, -F[1]);
+		ctx.lineWidth = 22;
+		ctx.lineJoin = 'miter';
+		ctx.strokeStyle = INK;
+		arm.forEach(p => { poly(p, RED); ctx.stroke(); });
+		arm.forEach(p => poly(p, RED));
+		ctx.restore();
+	}
 
+	/* ---------- compose ---------- */
+	function render() {
+		const W = art.clientWidth, H = art.clientHeight;
+		ctx.setTransform(ctx.dpr, 0, 0, ctx.dpr, 0, 0);
+		ctx.fillStyle = INK;
+		ctx.fillRect(0, 0, W, H);
+
+		// entrance: the whole thing slams in from the left, then settles
+		const arrive = Math.min(1, born / 0.7);
+		const slam = -((1 - arrive) ** 4) * 1300;
+		const quake = (born < 1.4 ? Math.max(0, 1.4 - born) * 14 : 0) + surge * 3.5;
+		const jx = (Math.random() - 0.5) * quake, jy = (Math.random() - 0.5) * quake;
+		const swell = 1 + Math.sin(clock * 1.5) * 0.008 + surge * 0.035;
+
+		ctx.translate(view.x + jx, view.y + jy);
+		ctx.scale(view.s, view.s);
+		ctx.translate(slam, 0);
+		drawDebris();
+		ctx.translate(0, F[1]);
+		ctx.scale(swell, swell);
+		ctx.translate(0, -F[1]);
+
+		poly(mass, RED);
+		facets.forEach(p => poly(p, DEEP));
+		poly(rift, INK);
+		cuts.forEach(p => poly(p, INK));
+
+		bolt([-90, 316], [1000, 462], 17, 52, 92);
+		bolt([1080, 620], [712, 960], 7, 26, 44);
+		bolt([690, -40], [968, 344], 8, 20, 30);
+
+		// eyes watch the chosen game, otherwise the pointer
+		const gaze = focus || pointer;
+		eyes.forEach(e => drawEye(e, gaze));
+		bolt([884, 440], [1052, 478], 8, 12, 17);
+		bolt([826, 606], [948, 636], 7, 10, 14);
+		drawArm(-50, 92, 0.46, 0.36);
+		drawArm(-40, -110, 0.42, -0.5);
+
+		narwhals();
+		tear(W, H);
+		glow.clearRect(0, 0, bloom.width, bloom.height);
+		glow.drawImage(art, 0, 0, bloom.width, bloom.height);
+	}
+
+	// horizontal glitch: slide a few bands of the picture, and scratch thin lines across it
+	function tear(W, H) {
+		ctx.setTransform(ctx.dpr, 0, 0, ctx.dpr, 0, 0);
+		const bands = born < 1 ? 5 : surge > 0.5 ? 3 : Math.random() < 0.12 ? 2 : 0;
+		for (let i = 0; i < bands; i++) {
+			const y = Math.random() * H, h = 5 + Math.random() * 26;
+			ctx.drawImage(art, 0, y * ctx.dpr, art.width, h * ctx.dpr, (Math.random() - 0.5) * 90, y, W, h);
+		}
+		for (let i = 0; i < 12 + surge * 26; i++) {
+			ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.7)' : 'rgba(255,0,64,.85)';
+			ctx.fillRect(Math.random() * W, Math.random() * H, 30 + Math.random() * 220, Math.random() < 0.85 ? 1.5 : 4);
+		}
+	}
+
+	function size() {
+		const W = art.clientWidth, H = art.clientHeight;
+		ctx.dpr = Math.min(devicePixelRatio || 1, 1.5);
+		art.width = W * ctx.dpr;
+		art.height = H * ctx.dpr;
+		bloom.width = Math.ceil(W / 4);
+		bloom.height = Math.ceil(H / 4);
+		if (W > 820) {
+			const s = Math.max(W / 1600, H / 900);
+			view = { s, x: Math.min(0, (W - 1600 * s) * 0.5), y: (H - 900 * s) / 2 };
+		} else {
+			const s = Math.max(H / 900, W / 940);
+			view = { s, x: W - 1180 * s, y: (H - 900 * s) / 2 };
+		}
+		render();
+	}
+
+
+	// draw a sprite centred on (x, y); repaint swaps colours, only paints a flat silhouette
+	function sprite(c, s, x, y, cell, { repaint = {}, only = null } = {}) {
+		const half = s.rows.length / 2;
+		s.rows.forEach((row, j) => [...row].forEach((ch, i) => {
+			if (ch === '.') return;
+			const code = ch.charCodeAt(0), own = s.colours[code < 91 ? code - 65 : code - 71];
+			c.fillStyle = only || repaint[own] || own;
+			c.fillRect(x + (i - half) * cell, y + (j - half) * cell, cell + 0.6, cell + 0.6);
+		}));
+	}
+	function spriteURL(s, opts) {
+		const c = document.createElement('canvas');
+		c.width = c.height = s.rows.length * 4;
+		sprite(c.getContext('2d'), s, c.width / 2, c.width / 2, 4, opts);
+		return c.toDataURL();
+	}
+	document.querySelector('link[rel=icon]').href = spriteURL(SPRITES.solo);
+
+	const COUNT = 14;
+
+	const pod = Array.from({ length: COUNT }, (_, i) => ({
+		i, t: i / COUNT, angle: ((i * 0.618) % 1 - 0.5) * 1.15, cell: 2.8 + ((i * 7) % 5) * 0.9, speed: 0.05 + ((i * 3) % 7) * 0.008
+	}));
+	let chosen = -1;
+	document.querySelectorAll('.game').forEach((a, i) => {
+		['pointerenter', 'focus'].forEach(t => a.addEventListener(t, () => { chosen = i; }));
+		['pointerleave', 'blur'].forEach(t => a.addEventListener(t, () => { chosen = -1; }));
+	});
+	addEventListener('pageshow', () => { chosen = -1; });
+	let seen = 0;
+	function narwhals() {
+		const step = Math.min(0.1, Math.max(0, clock - seen));
+		seen = clock;
+		for (const n of [...pod].sort((a, b) => a.t - b.t)) {
+			n.t = (n.t + n.speed * step * (1 + surge * 4)) % 1;
+			const d = 30 + n.t * 660, cell = n.cell * (0.45 + n.t * 1.1);
+			const x = F[0] + Math.cos(n.angle) * d, y = F[1] + Math.sin(n.angle) * d * 1.05 + Math.sin(clock * 4 + n.i) * 6;
+			draw(n, x, y, cell, n.angle * 0.45);
+		}
+	}
+	// paint a sprite once, then stamp it: much cheaper than thousands of squares a frame
+	function stamp(paint) {
+		const c = document.createElement('canvas');
+		c.width = c.height = 640;
+		paint(c.getContext('2d'));
+		return c;
+	}
+	function place(img, x, y, cell, tilt) {
+		ctx.save();
+		ctx.translate(x, y);
+		ctx.rotate(tilt);
+		ctx.imageSmoothingEnabled = false;
+		ctx.drawImage(img, -20 * cell, -20 * cell, 40 * cell, 40 * cell);
+		ctx.restore();
+	}
+
+	const riders = [SPRITES.block, SPRITES.moth].map(s => stamp(c => {
+		sprite(c, s, 306, 320, 16, { only: RED });
+		sprite(c, s, 320, 320, 16);
+	}));
+	function draw(n, x, y, cell, tilt) {
+		place(riders[chosen < 0 ? n.i % 2 : chosen], x, y, cell * 1.08, tilt * 0.5);
+	}
+
+	/* ---------- attention and time ---------- */
+	addEventListener('pointermove', e => {
+		pointer = { x: e.clientX, y: e.clientY };
+	}, { passive: true });
+	document.querySelectorAll('.game').forEach(a => {
+		const on = () => {
+			const r = a.getBoundingClientRect();
+			focus = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+		};
+		a.addEventListener('pointerenter', on);
+		a.addEventListener('focus', () => { if (a.matches(':focus-visible')) on(); });
+		a.addEventListener('pointerleave', () => { focus = null; });
+		a.addEventListener('blur', () => { focus = null; });
+	});
+
+	addEventListener('pageshow', () => {
+		if (document.activeElement) document.activeElement.blur();
+		focus = null;
+		surge = 0;
+	});
+
+	let last = 0;
+	function tick(now) {
+		requestAnimationFrame(tick);
+		const dt = Math.min((now - last) / 1000, 0.1);
+		if (now - last < 40 || document.hidden) return;
+		last = now;
+		clock += dt;
+		born += dt;
+		surge += ((focus ? 1 : 0) - surge) * 0.22;
+		for (const d of debris) {
+			d.dist += d.speed * dt * (1 + surge * 5);
+			if (d.dist > 640) d.dist = 0;
+		}
+		for (const d of dust) {
+			d.dist += d.speed * dt * (1 + surge * 6);
+			if (d.dist > 900) d.dist = 0;
+		}
+		render();
+	}
+
+	addEventListener('resize', size);
+	size();
+	requestAnimationFrame(tick);
+})();
+</script>
 </body>
 </html>
